@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Melgaço &amp; Galicia Explorer — 25–27 Dec 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --surface-alt: #f0ece3;
+      --text: #16221c;
+      --muted: #55635b;
+      --border: #e4ddd0;
+      --gold: #c59648;
+      --gold-soft: #fbf3e4;
+      --forest: #174534;
+      --forest-soft: #e6f0eb;
+      --river: #1a5673;
+      --river-soft: #e6f1f6;
+      --teal: #0e6f67;
+      --teal-soft: #e6f6f4;
+      --amber: #ad500a;
+      --amber-soft: #fef3dc;
+      --spain: #9b1c1c;
+      --shadow: 0 10px 30px rgba(20, 34, 27, 0.06);
+      --shadow-hover: 0 18px 42px rgba(20, 34, 27, 0.12);
+      --radius: 18px;
+      --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--river); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Scroll Progress Indicator */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #e7c078, var(--forest));
+      z-index: 9500;
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Frosted Quick-Navigation */
+    .quick-nav {
+      position: sticky;
+      top: 8px;
+      z-index: 900;
+      max-width: 1168px;
+      margin: 12px auto 0;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(228, 221, 208, 0.9);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(18, 32, 24, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .quick-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--forest);
+      white-space: nowrap;
+      padding-left: 6px;
+    }
+    .quick-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .q-link {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+    .q-link:hover {
+      text-decoration: none;
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 14px 16px 72px; }
+
+    /* Compact Editorial Hero with Photographic Backdrop */
+    .hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 32px 28px 24px;
+      color: #ffffff;
+      box-shadow: 0 20px 48px rgba(15, 36, 26, 0.24);
+      background: #133124;
+      isolation: isolate;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url("https://www.almadeviajante.com/wp-content/uploads/socalcos-sistelo-1024x683.jpg");
+      background-size: cover;
+      background-position: center 45%;
+      z-index: -2;
+      animation: heroBreath 24s ease-in-out infinite alternate;
+      transform-origin: center center;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(14, 38, 28, 0.92) 0%, rgba(20, 58, 42, 0.84) 55%, rgba(22, 66, 86, 0.78) 100%);
+      z-index: -1;
+    }
+
+    @keyframes heroBreath {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.07); }
+    }
+
+    .hero-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ebd097;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4.2vw, 44px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .hero-sub {
+      margin: 0 0 14px;
+      color: rgba(244, 248, 246, 0.93);
+      max-width: 720px;
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13); border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px); font-size: 12.5px; font-weight: 600; color: #ffffff;
+    }
+    .badge-gold { background: rgba(197, 150, 72, 0.24); border-color: rgba(235, 208, 151, 0.5); color: #fdf1d6; }
+
+    .base-bar {
+      background: rgba(9, 24, 17, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .base-info { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #eaf4ef; }
+    .base-info strong { color: #ffffff; }
+    .base-info a { color: #f3d79e; font-weight: 600; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
+      text-decoration: none; font-family: var(--font-sans);
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-2px); }
+    .btn-light { background: #ffffff; color: var(--forest); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+    .btn-light:hover { background: #f2f7f4; }
+    .btn-outline-light { background: rgba(255, 255, 255, 0.14); color: #ffffff; border-color: rgba(255, 255, 255, 0.3); }
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-primary { background: var(--forest); color: #ffffff; }
+    .btn-primary:hover { background: #103225; box-shadow: 0 6px 16px rgba(23, 69, 52, 0.24); }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #e6e0d3; }
+    .btn-pick { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-pick.picked { background: var(--gold-soft); color: #8c5a0d; border-color: var(--gold); }
+
+    /* Sections */
+    .section {
+      margin-top: 24px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+    }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .section-title { font-family: var(--font-display); margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+    .section-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    /* Scroll-triggered Reveal Motion */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-card {
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+        box-shadow 0.25s ease;
+    }
+    .reveal-card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg { animation: none !important; }
+      .reveal, .reveal-card { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .base-pulse-pin::after { animation: none !important; }
+    }
+
+    /* Highlights Strip */
+    .highlights-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+    .hl-card {
+      flex: 0 0 218px; scroll-snap-align: start; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .hl-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+    .hl-thumb { width: 100%; height: 132px; object-fit: cover; display: block; background: #e2ddd0; transition: transform 0.4s ease; }
+    .hl-card:hover .hl-thumb { transform: scale(1.05); }
+    .hl-meta { padding: 10px 12px; }
+    .hl-cat { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .hl-name { font-size: 13.5px; font-weight: 700; color: var(--text); margin-top: 2px; line-height: 1.28; }
+
+    /* Base Showcase */
+    .base-showcase { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: center; }
+    .base-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .base-photos img {
+      width: 100%; height: 132px; object-fit: cover; border-radius: 12px;
+      cursor: pointer; border: 1px solid var(--border); background: #e2ddd0;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+    .base-photos img:hover { transform: scale(1.04); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14); }
+    @media (max-width: 780px) { .base-showcase { grid-template-columns: 1fr; } }
+
+    /* Map & Category Filters */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    .pill-btn:hover { border-color: var(--forest); transform: translateY(-1px); }
+    .pill-btn.active[data-cat="all"] { background: var(--text); color: #ffffff; border-color: var(--text); }
+    .pill-btn.active[data-cat="nature"] { background: var(--forest); color: #ffffff; border-color: var(--forest); }
+    .pill-btn.active[data-cat="heritage"] { background: var(--river); color: #ffffff; border-color: var(--river); }
+    .pill-btn.active[data-cat="thermal"] { background: var(--teal); color: #ffffff; border-color: var(--teal); }
+    .pill-btn.active[data-cat="galicia"] { background: var(--amber); color: #ffffff; border-color: var(--amber); }
+    .pill-btn.active[data-cat="picks"] { background: #78350f; color: #fef3c7; border-color: #78350f; }
+
+    #map-wrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #e9eef0; }
+    #map { width: 100%; height: 500px; z-index: 1; }
+    .map-offline { display: none; padding: 28px; text-align: center; color: var(--muted); font-size: 14px; }
+
+    .map-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+    .custom-pin {
+      width: 28px; height: 28px; border-radius: 50%; color: #ffffff; font-weight: 700; font-size: 12px;
+      display: flex; align-items: center; justify-content: center; position: relative;
+      border: 2.5px solid #ffffff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+    }
+    .pin-braga { width: 32px; height: 32px; background: #6b21a8; font-size: 14px; }
+    .pin-base { width: 34px; height: 34px; background: #111827; font-size: 15px; border-color: #f3d79e; }
+    .base-pulse-pin::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(197, 150, 72, 0.85);
+      animation: basePulse 2.4s ease-out infinite;
+      pointer-events: none;
+    }
+    @keyframes basePulse {
+      0% { transform: scale(0.88); opacity: 0.9; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+    .pin-nature { background: var(--forest); }
+    .pin-heritage { background: var(--river); }
+    .pin-thermal { background: var(--teal); }
+    .pin-galicia { background: var(--amber); }
+
+    .leaflet-popup-content { margin: 10px 12px; width: 250px !important; }
+    .popup-img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; background: var(--surface-alt); display: block; }
+    .popup-title { font-weight: 700; font-size: 14px; margin: 0 0 4px; color: var(--text); }
+    .popup-meta { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .popup-desc { font-size: 12.5px; margin: 0 0 8px; color: var(--text); }
+
+    /* Weather & Climate Cards */
+    .climate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .climate-card { border-radius: 14px; padding: 16px; border: 1px solid var(--border); }
+    .climate-river { background: var(--river-soft); border-color: #c5dfeb; }
+    .climate-mtn { background: var(--forest-soft); border-color: #c2dccf; }
+    .climate-warm { background: var(--amber-soft); border-color: #f6d58e; }
+    .climate-card h3 { margin: 0 0 5px; font-size: 15px; }
+    .climate-card p { margin: 0; font-size: 13px; color: #2d3832; }
+
+    /* Contacts Grid */
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .option-card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .option-card h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .option-list { margin: 0; padding-left: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Category Sections */
+    .cat-block { margin-top: 32px; scroll-margin-top: 68px; }
+    .cat-header {
+      border-radius: var(--radius); padding: 20px 22px; color: #ffffff;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; box-shadow: var(--shadow);
+    }
+    .cat-header.cat-nature { background: linear-gradient(135deg, #133528, #1f533e); }
+    .cat-header.cat-heritage { background: linear-gradient(135deg, #144359, #1d5f7d); }
+    .cat-header.cat-thermal { background: linear-gradient(135deg, #0e534d, #117a71); }
+    .cat-header.cat-galicia { background: linear-gradient(135deg, #863c08, #b45309); }
+    .cat-header h2 { font-family: var(--font-display); margin: 0 0 4px; font-size: 22px; font-weight: 700; }
+    .cat-header p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+
+    .cat-notice {
+      margin-top: 12px; padding: 12px 16px; border-radius: 12px; font-size: 13.5px;
+      border-left: 4px solid; background: var(--surface); box-shadow: var(--shadow);
+    }
+    .notice-nature { border-color: var(--forest); background: #f1f7f4; }
+    .notice-heritage { border-color: var(--river); background: #f2f8fb; }
+    .notice-thermal { border-color: var(--teal); background: #eef9f8; }
+    .notice-galicia { border-color: var(--amber); background: #fffbeb; }
+
+    /* Stop Cards */
+    .stops-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .stop-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .stop-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+    .stop-card.is-picked { border-color: var(--gold); box-shadow: 0 10px 28px rgba(197, 150, 72, 0.22); }
+
+    .stop-media { position: relative; height: 228px; background: #e3ded1; overflow: hidden; cursor: pointer; }
+    .stop-media img.hero-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stop-media:hover img.hero-img { transform: scale(1.06); }
+
+    .stop-fallback {
+      display: none; width: 100%; height: 100%; align-items: center; justify-content: center;
+      flex-direction: column; gap: 6px; color: #ffffff; font-weight: 600; font-size: 13px; padding: 16px; text-align: center;
+    }
+
+    .stop-badges-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; flex-wrap: wrap;
+    }
+    .stop-num-tag { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28); }
+    .drive-pill { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(17, 24, 39, 0.8); color: #ffffff; backdrop-filter: blur(4px); }
+    .country-pill { position: absolute; bottom: 10px; left: 10px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(155, 28, 28, 0.88); color: #ffffff; backdrop-filter: blur(4px); }
+    .expand-pill { position: absolute; bottom: 10px; right: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(17, 24, 39, 0.78); color: #ffffff; font-size: 11.5px; font-weight: 600; backdrop-filter: blur(4px); }
+
+    .card-thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 5px; padding: 6px 8px 0; background: var(--surface); }
+    .card-thumbs img {
+      width: 100%; height: 54px; object-fit: cover; border-radius: 7px; cursor: pointer;
+      border: 2px solid transparent; opacity: 0.75; transition: opacity 0.16s ease, transform 0.16s ease; background: #e3ded1;
+    }
+    .card-thumbs img:hover { opacity: 1; transform: scale(1.02); }
+    .card-thumbs img.active { border-color: var(--forest); opacity: 1; }
+
+    .stop-body { padding: 15px 17px 17px; display: flex; flex-direction: column; flex: 1; }
+    .stop-meta-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 7px; }
+    .meta-chip { background: var(--surface-alt); padding: 2px 8px; border-radius: 6px; }
+    .stop-title { font-family: var(--font-display); margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.24; color: var(--text); }
+    .stop-desc { margin: 0 0 11px; font-size: 13.5px; color: #34403a; flex: 1; }
+    .stop-tip { font-size: 12.5px; padding: 9px 11px; border-radius: 10px; background: var(--surface-alt); color: var(--text); margin-bottom: 13px; }
+    .stop-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .stop-actions .btn { flex: 1; min-width: 98px; font-size: 12.5px; padding: 8px 10px; }
+
+    .empty-picks {
+      margin-top: 18px; padding: 28px; text-align: center; background: var(--surface);
+      border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); font-size: 14px;
+    }
+
+    /* Checklist & Tips */
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 18px; margin-top: 26px; }
+    .checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+    .checklist li label {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 13.5px;
+      transition: background 0.16s ease;
+    }
+    .checklist li label:hover { background: var(--surface-alt); }
+    .checklist input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--forest); flex-shrink: 0; }
+    .checklist li.checked span { text-decoration: line-through; color: var(--muted); }
+    .food-list { margin: 0; padding-left: 18px; font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(10, 16, 13, 0.92); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox-box {
+      background: var(--surface); border-radius: 18px; max-width: 900px; width: 100%;
+      overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transform: scale(0.95); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lightbox.open .lightbox-box { transform: scale(1); }
+    .lightbox-head { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .lightbox-head h3 { font-family: var(--font-display); margin: 0; font-size: 17px; }
+    .lightbox-close { border: none; background: var(--surface-alt); border-radius: 8px; width: 32px; height: 32px; font-size: 18px; cursor: pointer; }
+    .lightbox-main { background: #111827; position: relative; display: flex; align-items: center; justify-content: center; height: 58vh; }
+    .lightbox-main img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%;
+      border: none; background: rgba(255, 255, 255, 0.85); color: #111827; font-size: 20px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-prev { left: 12px; }
+    .lb-next { right: 12px; }
+    .lightbox-thumbs { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; background: var(--surface-alt); }
+    .lightbox-thumbs img { width: 88px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; opacity: 0.72; }
+    .lightbox-thumbs img.active { border-color: var(--forest); opacity: 1; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #111827; color: #ffffff; padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 10000; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden-item { display: none !important; }
+    footer { margin-top: 36px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      .hero { padding: 24px 18px 20px; }
+      #map { height: 380px; }
+      .stops-grid { grid-template-columns: 1fr; }
+      .stop-media { height: 205px; }
+      .quick-brand { display: none; }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      #scroll-progress, .quick-nav, .hero-actions, .filter-bar, .stop-actions { display: none !important; }
+      .reveal, .reveal-card { opacity: 1 !important; transform: none !important; }
+      .cat-block.hidden-item, .stop-card.hidden-item { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress"></div>
+
+  <nav class="quick-nav" aria-label="Quick section navigation">
+    <span class="quick-brand">Melgaço &amp; Galicia</span>
+    <div class="quick-links">
+      <a class="q-link" href="#map-section">🗺️ Map</a>
+      <button class="q-link" type="button" data-quick-cat="nature">🌿 Nature</button>
+      <button class="q-link" type="button" data-quick-cat="heritage">🏰 Castles</button>
+      <button class="q-link" type="button" data-quick-cat="thermal">♨️ Hot Springs</button>
+      <button class="q-link" type="button" data-quick-cat="galicia">🎄 Galicia &amp; Lights</button>
+      <button class="q-link" type="button" data-quick-cat="picks" id="nav-picks-btn">⭐ Picks (0)</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- COMPACT EDITORIAL HERO -->
+    <header class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-eyebrow">Alto Minho &amp; Galicia · 25 – 27 December 2026</div>
+      <h1>Melgaço &amp; Galicia Explorer</h1>
+      <p class="hero-sub">
+        24 hand-picked valleys, hot springs, castles, and Christmas-lit towns around <strong>Casa das Pesqueiras</strong> — no fixed timings.
+      </p>
+
+      <div class="badge-row">
+        <span class="badge">🗺️ 24 Places (PT &amp; ES)</span>
+        <span class="badge">👨‍👩‍👧‍👦 4 Adults + 2 Kids (6 &amp; 9)</span>
+        <span class="badge badge-gold">⏰ Spain is +1h ahead</span>
+      </div>
+
+      <div class="base-bar">
+        <div class="base-info">
+          <span><strong>Base:</strong> Casa das Pesqueiras · Lugar das Granjas, Paços, 4960-180 Melgaço</span>
+          <span><strong>WhatsApp:</strong> <a href="https://wa.me/351934800124" target="_blank" rel="noopener">+351 934 800 124</a></span>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-light" id="copy-whatsapp-btn" type="button">📋 Copy WhatsApp</button>
+          <a class="btn btn-outline-light" id="hero-base-maps" href="https://www.google.com/maps/search/?api=1&query=Casa%20das%20Pesqueiras%2C%20Lugar%20das%20Granjas%2C%20Pa%C3%A7os%2C%20Melga%C3%A7o%2C%20Portugal" target="_blank" rel="noopener">📍 House Map</a>
+          <button class="btn btn-outline-light" onclick="window.print()" type="button">🖨️ Print</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- PHOTO HIGHLIGHTS STRIP -->
+    <section class="section reveal">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Featured Views Along the Route</h2>
+          <p class="section-sub">Tap any highlight card to jump straight to that destination and inspect its photos.</p>
+        </div>
+      </div>
+      <div class="highlights-strip" id="highlights-strip"></div>
+    </section>
+
+    <!-- BASE PREVIEW -->
+    <section class="section reveal">
+      <div class="base-showcase">
+        <div>
+          <div class="stop-meta-row" style="margin-bottom:6px">
+            <span class="meta-chip">🏡 Base House · Lugar das Granjas, Paços</span>
+            <span class="meta-chip">📍 42.13153, -8.22221</span>
+          </div>
+          <h2 class="section-title" style="margin-bottom:6px">Casa das Pesqueiras &amp; Rio Minho</h2>
+          <p class="section-sub" style="font-size:13.5px; color:#36413b; margin-bottom:12px">
+            Restored 18th-century granite house overlooking the Minho river gorge toward Spain — minutes from the riverside wooden boardwalks and under an hour from Ourense, Sistelo, Soajo, and the Atlantic coast.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px">
+            <a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=Casa%20das%20Pesqueiras%2C%20Lugar%20das%20Granjas%2C%20Pa%C3%A7os%2C%20Melga%C3%A7o%2C%20Portugal" target="_blank" rel="noopener">📍 Open House in Google Maps</a>
+            <a class="btn btn-secondary" href="https://www.casadaspesqueiras.com" target="_blank" rel="noopener">🌐 Official Website</a>
+          </div>
+        </div>
+        <div class="base-photos" id="base-photos"></div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE MAP -->
+    <section class="section reveal" id="map-section">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Interactive Explorer Map (Portugal 🇵🇹 + Galicia 🇪🇸)</h2>
+          <p class="section-sub">Filter pins by theme or tap any marker (1–24) for photos, drive time from your house, and Google Maps directions.</p>
+        </div>
+        <div class="filter-bar">
+          <button class="pill-btn active" data-cat="all" type="button">All Options (24)</button>
+          <button class="pill-btn" data-cat="nature" type="button">🌿 Nature &amp; Villages (6)</button>
+          <button class="pill-btn" data-cat="heritage" type="button">🏰 Castles &amp; Towns (7)</button>
+          <button class="pill-btn" data-cat="thermal" type="button">♨️ Hot Springs &amp; Activities (5)</button>
+          <button class="pill-btn" data-cat="galicia" type="button">🎄 Galicia &amp; Lights (6)</button>
+          <button class="pill-btn" data-cat="picks" type="button" id="picks-pill">⭐ My Picks (0)</button>
+        </div>
+      </div>
+
+      <div id="map-wrap">
+        <div id="map"></div>
+        <div id="map-offline" class="map-offline">
+          Map tiles require an internet connection, while all photos, coordinates, and Google Maps links below work directly.
+        </div>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#6b21a8"></span> Braga (Origin / Return)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#111827"></span> Base: Casa das Pesqueiras (★)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#174534"></span> 1–6: Nature &amp; Mountain Villages</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#1a5673"></span> 7–13: Castles &amp; Towns</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#0e6f67"></span> 14–18: Hot Springs &amp; Riding</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#ad500a"></span> 19–24: Galicia &amp; Christmas Lights</span>
+      </div>
+    </section>
+
+    <!-- WINTER MICROCLIMATE OVERVIEW -->
+    <section class="section reveal">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Late-December Weather Zones</h2>
+          <p class="section-sub">Match each morning's sky with the best zone — river valleys stay mild while mountain peaks bring crisp waterfall air.</p>
+        </div>
+      </div>
+      <div class="climate-grid">
+        <div class="climate-card climate-river reveal-card">
+          <h3>🌊 Minho Valley &amp; Coast (~10–14 °C)</h3>
+          <p>Mildest daytime conditions across <strong>Passadiços do Minho, Monção, Valença, Tui, Cerveira, Caminha, Baiona &amp; Viana</strong>.</p>
+        </div>
+        <div class="climate-card climate-mtn reveal-card" style="--stagger:70ms">
+          <h3>🌿 Peneda &amp; Soajo Ridges (~6–10 °C)</h3>
+          <p>Brisk mountain air in <strong>Sistelo, Peneda Sanctuary &amp; Soajo</strong> — winter waterfalls flow full and granite valleys shine in clear light.</p>
+        </div>
+        <div class="climate-card climate-warm reveal-card" style="--stagger:140ms">
+          <h3>♨️ Outdoor &amp; Indoor Thermal Waters (36–41 °C)</h3>
+          <p>Steaming outdoor rock pools at <strong>Prexigueiro, Outariz, A Chavasqueira &amp; Río Caldo</strong>, plus heated indoor pools at <strong>Termas de Monção</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS & SEASONAL OPTIONS -->
+    <section class="section reveal">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Concierge Contacts: Hot Springs, Kid Activities &amp; Christmas Lights</h2>
+          <p class="section-sub">Key holiday rules and phone/website details verified for families with kids aged 6 &amp; 9.</p>
+        </div>
+      </div>
+
+      <div class="options-grid">
+        <div class="option-card reveal-card">
+          <h3>♨️ Hot Springs (4 Options Across PT &amp; Spain)</h3>
+          <ul class="option-list">
+            <li>
+              <strong>Termas de Prexigueiro (ES · ~35 min):</strong>
+              36–41 °C outdoor forest pools. <strong>Ages 5+ allowed</strong> (bring ID for 6-yr-old). Closed 25 Dec; open Tue–Sun.<br />
+              📞 <a href="tel:+34988470950">+34 988 47 09 50</a> · 🌐 <a href="https://termasprexigueiro.com" target="_blank" rel="noopener">termasprexigueiro.com</a>
+            </li>
+            <li>
+              <strong>Termas de Outariz &amp; A Chavasqueira (Ourense, ES · ~50 min):</strong>
+              Paid Japanese-style outdoor circuits open in winter (Outariz min age 5 with ID; closed Tue &amp; 25 Dec). Check <a href="https://www.turismodeourense.gal" target="_blank" rel="noopener">turismodeourense.gal</a> if river levels are high.<br />
+              🌐 <a href="https://termasoutariz.com" target="_blank" rel="noopener">termasoutariz.com</a>
+            </li>
+            <li>
+              <strong>Termas de Monção (PT · ~20 min):</strong>
+              Heated indoor thermal spa welcoming all ages (ideal rainy-day backup; book ahead). 🌐 <a href="https://termasdemoncao.com" target="_blank" rel="noopener">termasdemoncao.com</a>
+            </li>
+            <li>
+              <strong>Río Caldo / Balneario de Lobios (ES · ~55 min):</strong>
+              Free steaming riverside pools beside Serra do Xurés + indoor Caldaria spa hotel.
+            </li>
+          </ul>
+        </div>
+
+        <div class="option-card reveal-card" style="--stagger:70ms">
+          <h3>🐎 Horse Riding &amp; Kid Experiences</h3>
+          <ul class="option-list">
+            <li>
+              <strong>Centro Hípico de Melgaço (Monte de Prado · ~10 min):</strong>
+              Guided family rides &amp; beginner horse baptisms for ages 6+. Call ahead to reserve.<br />
+              📞 <a href="tel:+351937904698">+351 937 904 698</a>
+            </li>
+            <li>
+              <strong>Melgaço Radical (Activity Desk):</strong>
+              Local equestrian &amp; outdoor nature experiences around Melgaço.<br />
+              📞 <a href="tel:+351967006347">+351 967 006 347</a> / <a href="tel:+351251402155">+351 251 402 155</a>
+            </li>
+            <li>
+              <strong>Aquamuseu do Rio Minho (V. N. Cerveira · ~40 min):</strong>
+              Minho river aquarium right next to Castelinho riverside playgrounds.
+            </li>
+            <li>
+              <strong>Caravela La Pinta Ship Museum (Baiona, ES · ~60 min):</strong>
+              Walk aboard a full-size wooden replica of Columbus's 1493 caravel.
+            </li>
+          </ul>
+        </div>
+
+        <div class="option-card reveal-card" style="--stagger:140ms">
+          <h3>🎄 Christmas Lights &amp; Festive Squares</h3>
+          <ul class="option-list">
+            <li>
+              <strong>Ourense Nadal (ES · ~50 min):</strong>
+              Lit Roman <strong>Ponte Vella</strong>, steaming <strong>As Burgas</strong> fountains, festive <strong>Praza Maior</strong> carousel &amp; <em>Tren Infantil</em>.
+            </li>
+            <li>
+              <strong>Allariz Nadal (ES · ~55 min):</strong>
+              12 handcrafted outdoor Christmas scenes (<em>Minimundo</em>, Magic Forest, river lanterns) through 6 Jan.
+            </li>
+            <li>
+              <strong>Viana Coração de Natal (PT · ~65 min · 45 min to Braga):</strong>
+              Giant 3D Christmas tree &amp; multimedia light tunnel in Viana centre through 10 Jan.
+            </li>
+            <li>
+              <strong>Valença é Natal &amp; Tui (PT/ES · ~35 min):</strong>
+              12 m star, log nativity scene &amp; illuminated double star-fortress ramparts.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 24 FLEXIBLE OPTIONS -->
+    <div id="itinerary-container"></div>
+    <div class="empty-picks hidden-item" id="empty-picks-msg">
+      No stops starred in <strong>My Picks</strong> yet — tap <strong>☆ Save Pick</strong> on any card to build your shortlist.
+    </div>
+
+    <!-- CHECKLIST & BORDER NOTES -->
+    <section class="two-col reveal">
+      <div class="section" style="margin-top:0">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Cross-Border Packing Checklist</h2>
+            <p class="section-sub">Saved locally in your browser.</p>
+          </div>
+        </div>
+        <ul class="checklist" id="checklist"></ul>
+      </div>
+
+      <div class="section" style="margin-top:0">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Border, Holiday &amp; Kid Notes</h2>
+            <p class="section-sub">Smooth logistics across Portugal and Galicia.</p>
+          </div>
+        </div>
+        <ul class="food-list">
+          <li><strong>Passports / ID Cards Mandatory:</strong> Carry everyone's ID when crossing into Spain — Prexigueiro &amp; Outariz require age proof for children aged 5–8 (your 6-year-old).</li>
+          <li><strong>Spain Time Zone (+1 Hour):</strong> Clocks move 1 hour ahead once across the Minho bridge (17:00 PT = 18:00 ES).</li>
+          <li><strong>25 December Open Outdoors:</strong> Outdoor sites (Passadiços, Valença, Sistelo, Peneda, Caminha, Tui old town) stay open on Christmas Day; indoor spas &amp; supermarkets reopen 26 Dec.</li>
+          <li><strong>Natural Geographic Clusters:</strong> Combine <em>Prexigueiro + Ribadavia + Outariz + Ourense</em>, or <em>Sistelo + Peneda + Soajo</em>, or <em>Cerveira + Caminha + Baiona</em>.</li>
+          <li><strong>Easy Return to Braga:</strong> Viana do Castelo (~45 min) and Ponte de Lima (~25 min) connect directly via motorway to Braga.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      Melgaço &amp; Galicia Explorer (25–27 Dec 2026) · Verified GPS &amp; Google Maps Place Links · Curated Photography · © OpenTopoMap contributors
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-box">
+      <div class="lightbox-head">
+        <h3 id="lightbox-title">Stop Gallery</h3>
+        <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close gallery">✕</button>
+      </div>
+      <div class="lightbox-main">
+        <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous photo">‹</button>
+        <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+        <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next photo">›</button>
+      </div>
+      <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const BRAGA = {
+      id: "braga",
+      name: "Braga (Origin & Return City)",
+      lat: 41.55110,
+      lng: -8.42830,
+      mapsQuery: "Braga, Portugal",
+      alt: "215 m",
+      desc: "Starting city before heading north via A3 toward Ponte de Lima, Valença, or Melgaço — and easy return via A28/A11 or A3."
+    };
+
+    const BASE = {
+      id: "base",
+      name: "Casa das Pesqueiras (Lugar das Granjas, Paços, Melgaço)",
+      lat: 42.13153,
+      lng: -8.22221,
+      mapsQuery: "Casa das Pesqueiras, Lugar das Granjas, Paços, Melgaço, Portugal",
+      alt: "75 m",
+      desc: "Your historic stone house at Lugar das Granjas, Paços, overlooking the Minho river gorge across from Spain.",
+      photos: [
+        "https://www.casadaspesqueiras.com/op/image/554137ca.png",
+        "https://www.casadaspesqueiras.com/op/image/322575c0.png",
+        "https://www.casadaspesqueiras.com/op/image/576cb8d5.png",
+        "https://www.casadaspesqueiras.com/op/image/2293e194.png"
+      ]
+    };
+
+    const CATEGORIES = [
+      {
+        cat: "nature",
+        catLabel: "Nature & Villages",
+        title: "🌿 Nature, Boardwalks & Mountain Villages (Options 1–6)",
+        subtitle: "Flat family boardwalks, emerald terraced mountains, sanctuary cliffs, granite espigueiros, and river valley panoramas.",
+        noticeClass: "notice-nature",
+        notice: "<strong>Always Accessible Outdoors:</strong> All 6 nature spots stay open 24/7 including Christmas Day. Sistelo, Peneda Sanctuary &amp; Soajo pair cleanly along one scenic mountain ridge loop.",
+        stops: [
+          {
+            id: "n1",
+            num: 1,
+            cat: "nature",
+            country: "PT",
+            name: "Passadiços Marginais do Rio Minho & Parque Termal do Peso",
+            drive: "~10 min from house",
+            alt: "35 m",
+            bestFor: "Wooden River Walk · Right by Base",
+            lat: 42.10592,
+            lng: -8.28192,
+            mapsQuery: "Parque Termal do Peso, Melgaço, Portugal",
+            desc: "Elevated wooden boardwalk weaving along the rushing Minho River canyon past granite salmon-fishing pesqueiras straight into the Belle Époque gardens and stained-glass pavilion of Parque Termal do Peso.",
+            tip: "Gentle trail connecting Monte de Prado toward Parque Termal do Peso — ideal morning or golden-hour walk right near Casa das Pesqueiras.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Percursos_Marginais_do_Rio_Minho_%2814%29.jpg/960px-Percursos_Marginais_do_Rio_Minho_%2814%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Percursos_Marginais_do_Rio_Minho_%2815%29.jpg/960px-Percursos_Marginais_do_Rio_Minho_%2815%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Percursos_Marginais_do_Rio_Minho_%2819%29.jpg/960px-Percursos_Marginais_do_Rio_Minho_%2819%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Est%C3%A2ncia_Termal_de_Melga%C3%A7o_-_Portugal_%288729616904%29.jpg/960px-Est%C3%A2ncia_Termal_de_Melga%C3%A7o_-_Portugal_%288729616904%29.jpg"
+            ]
+          },
+          {
+            id: "n2",
+            num: 2,
+            cat: "nature",
+            country: "PT",
+            name: "Sistelo (Terraced Mountain Village & Passadiços)",
+            drive: "~35 min from house",
+            alt: "350 m",
+            bestFor: "Iconic Terraces · Easy Wooden Trail",
+            lat: 41.97389,
+            lng: -8.37528,
+            mapsQuery: "Sistelo, Arcos de Valdevez, Portugal",
+            desc: "Known as Portugal's 'Little Tibet', Sistelo clings above sculpted green agricultural terraces beside crystal mountain streams and wooden walkways spanning stone mills and waterfalls.",
+            tip: "Stop at the Estradão terrace viewpoint on arrival, then walk the flat riverside section of Passadiços do Sistelo with the kids.",
+            photos: [
+              "https://www.almadeviajante.com/wp-content/uploads/socalcos-sistelo-1024x683.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Sistelo_-_Passadi%C3%A7os.jpg/960px-Sistelo_-_Passadi%C3%A7os.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Passadi%C3%A7os_de_Sistelo.jpg/960px-Passadi%C3%A7os_de_Sistelo.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Sistelo-Kirche1.jpg/960px-Sistelo-Kirche1.jpg"
+            ]
+          },
+          {
+            id: "n3",
+            num: 3,
+            cat: "nature",
+            country: "PT",
+            name: "Santuário de Nossa Senhora da Peneda",
+            drive: "~40 min from house",
+            alt: "700 m",
+            bestFor: "Granite Cliff · Dramatic Stairway",
+            lat: 41.97376,
+            lng: -8.22334,
+            mapsQuery: "Santuário de Nossa Senhora da Peneda, Gavieira, Portugal",
+            desc: "Dramatic neoclassical sanctuary wedged beneath a 300 m granite rock wall (Fraga da Meadinha) in Peneda-Gerês National Park, reached up a sweeping baroque stairway of 20 chapels beside roaring winter waterfalls.",
+            tip: "Bring windproof jackets at 700 m elevation; only ~25 minutes across the mountain ridge from Sistelo.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Santuario_de_Nossa_Senhora_da_Peneda%2C_Arcos_de_Valdevez_%2817003112776%29.jpg/1280px-Santuario_de_Nossa_Senhora_da_Peneda%2C_Arcos_de_Valdevez_%2817003112776%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Senhora_da_Peneda.jpg/1280px-Senhora_da_Peneda.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Nossa_Senhora_de_Peneda.JPG/1280px-Nossa_Senhora_de_Peneda.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/A_Caminho_da_Peneda_%283998832092%29_%282%29.jpg/960px-A_Caminho_da_Peneda_%283998832092%29_%282%29.jpg"
+            ]
+          },
+          {
+            id: "n4",
+            num: 4,
+            cat: "nature",
+            country: "PT",
+            name: "Soajo (24 Historic Granite Espigueiros)",
+            drive: "~45 min from house",
+            alt: "320 m",
+            bestFor: "Mountain Heritage · Panoramic Rock",
+            lat: 41.87229,
+            lng: -8.26220,
+            mapsQuery: "Espigueiros de Soajo, Arcos de Valdevez, Portugal",
+            desc: "One of Portugal's most photogenic mountain villages, famed for 24 centuries-old granite granaries (espigueiros) crowned with crosses atop a sweeping granite outcrop facing the Peneda peaks.",
+            tip: "Easy flat parking near the communal threshing floor (Eira Comunitária); traditional stone bakery & quiet cafés in the village square.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Espigueiros_de_Soajo_-_Portugal_%2848128823913%29.jpg/960px-Espigueiros_de_Soajo_-_Portugal_%2848128823913%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Espigueiros_de_Soajo_%282425150163%29.jpg/960px-Espigueiros_de_Soajo_%282425150163%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Espigueiros_de_Soajo_%282425963670%29.jpg/960px-Espigueiros_de_Soajo_%282425963670%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Espigueiros_de_Soajo_-_Portugal_%2848440088132%29.jpg/960px-Espigueiros_de_Soajo_-_Portugal_%2848440088132%29.jpg"
+            ]
+          },
+          {
+            id: "n5",
+            num: 5,
+            cat: "nature",
+            country: "PT",
+            name: "Ecovia do Vez (Arcos de Valdevez River Boardwalks)",
+            drive: "~40 min from house",
+            alt: "65 m",
+            bestFor: "River Trail · Safe for Kids",
+            lat: 41.84670,
+            lng: -8.41620,
+            mapsQuery: "Ecovia do Vez, Arcos de Valdevez, Portugal",
+            desc: "Continuous wooden walkways and shaded paths beside the crystal-clear Rio Vez linking Arcos de Valdevez toward Sistelo, passing rustic stone watermills and river beaches.",
+            tip: "Start at Ínsua do Vez riverside park in Arcos de Valdevez (playground & picnic lawns nearby) and walk as far as you like before turning back.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Ecovia_do_Vez_%2824%29.jpg/960px-Ecovia_do_Vez_%2824%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Ecovia_do_Vez_%2815%29.jpg/960px-Ecovia_do_Vez_%2815%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Ecovia_do_Vez_%2817%29.jpg/960px-Ecovia_do_Vez_%2817%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Ecovia_do_Vez_%2813%29.jpg/960px-Ecovia_do_Vez_%2813%29.jpg"
+            ]
+          },
+          {
+            id: "n6",
+            num: 6,
+            cat: "nature",
+            country: "PT",
+            name: "Miradouro do Cervo (Giant Iron Deer & Valley View)",
+            drive: "~42 min from house",
+            alt: "320 m",
+            bestFor: "360° Panorama · Kids Love the Statue",
+            lat: 41.94700,
+            lng: -8.72800,
+            mapsQuery: "Miradouro do Cervo, Vila Nova de Cerveira, Portugal",
+            desc: "Famous mountain viewpoint crowned by José Rodrigues's dramatic iron deer sculpture overlooking the sweeping lower Minho river valley, Galicia, and the Atlantic horizon.",
+            tip: "Drive right up to the viewpoint ridge and stop by the tranquil Lago do Cervo mountain pond a few hundred metres away.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854126806670%29.jpg/960px-Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854126806670%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%2842498839511%29.jpg/960px-Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%2842498839511%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854188687938%29.jpg/960px-Miradouro_do_Cervo_-_Vila_Nova_de_Cerveira_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854188687938%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Lago_do_Cervo_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854125508072%29.jpg/960px-Lago_do_Cervo_-_Portugal_%F0%9F%87%B5%F0%9F%87%B9_%2854125508072%29.jpg"
+            ]
+          }
+        ]
+      },
+      {
+        cat: "heritage",
+        catLabel: "Castles & Towns",
+        title: "🏰 Historic Towns, Star Fortresses & Riverfront Villages (Options 7–13)",
+        subtitle: "Explore Portugal's historic Alto Minho border towns from medieval Melgaço and Monção to Cerveira and coastal Caminha.",
+        noticeClass: "notice-heritage",
+        notice: "<strong>Easy Route Links:</strong> Ponte de Lima sits right on the way from/to Braga; Melgaço, Monção, Brejoeira, Valença, Cerveira &amp; Caminha follow one scenic river road along the Minho.",
+        stops: [
+          {
+            id: "h1",
+            num: 7,
+            cat: "heritage",
+            country: "PT",
+            name: "Ponte de Lima (Roman Bridge & Historic Quarter)",
+            drive: "~50 min from house · ~25 min from Braga",
+            alt: "45 m",
+            bestFor: "Braga Route Stop · Medieval Bridge",
+            lat: 41.76933,
+            lng: -8.58722,
+            mapsQuery: "Ponte Romana de Ponte de Lima, Portugal",
+            desc: "Portugal's oldest chartered town, famed for its 24-arch Roman and medieval stone bridge across the Lima river, plane-tree avenue, and lively café-lined square.",
+            tip: "Easiest stop on your drive up from Braga or on the way home, with free riverside parking by the Arnado gardens.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Ponte_Romana_de_Ponte_de_Lima_-_17.jpg/960px-Ponte_Romana_de_Ponte_de_Lima_-_17.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Ponte_Romana_de_Ponte_de_Lima_-_03.jpg/960px-Ponte_Romana_de_Ponte_de_Lima_-_03.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Ponte_Romana_de_Ponte_de_Lima_-_08.jpg/960px-Ponte_Romana_de_Ponte_de_Lima_-_08.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Ponte_Romana_de_Ponte_de_Lima_-_24.jpg/960px-Ponte_Romana_de_Ponte_de_Lima_-_24.jpg"
+            ]
+          },
+          {
+            id: "h2",
+            num: 8,
+            cat: "heritage",
+            country: "PT",
+            name: "Fortaleza de Valença (Star Fortress & Christmas Tree)",
+            drive: "~35 min from house",
+            alt: "60 m",
+            bestFor: "5 km Ramparts · Border Views",
+            lat: 42.02833,
+            lng: -8.64717,
+            mapsQuery: "Fortaleza de Valença, Portugal",
+            desc: "17th-century double-walled Vauban star fortress overlooking the Minho river toward Spain, packed with cobbled lanes, cannon bastions, linen shops, and festive Christmas displays.",
+            tip: "Until 6 Jan, see the giant 12 m star and wooden-log nativity scene in Valença; ramps along the fortress wall stay open continuously.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Fortaleza_de_Valen%C3%A7a_%283870157087%29.jpg/960px-Fortaleza_de_Valen%C3%A7a_%283870157087%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/3_Muralhas_da_Fortaleza_de_Valen%C3%A7a.JPG/960px-3_Muralhas_da_Fortaleza_de_Valen%C3%A7a.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fortaleza_de_Valen%C3%A7a_do_Minho_%2816326524752%29_%282%29.jpg/960px-Fortaleza_de_Valen%C3%A7a_do_Minho_%2816326524752%29_%282%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Fortaleza_de_Valen%C3%A7a_-_1.jpg/960px-Fortaleza_de_Valen%C3%A7a_-_1.jpg"
+            ]
+          },
+          {
+            id: "h3",
+            num: 9,
+            cat: "heritage",
+            country: "PT",
+            name: "Castelo de Melgaço & Historic Border Town",
+            drive: "~8 min from house",
+            alt: "165 m",
+            bestFor: "12th-C Keep · Right in Melgaço",
+            lat: 42.11440,
+            lng: -8.25797,
+            mapsQuery: "Castelo de Melgaço, Portugal",
+            desc: "Medieval stone keep founded in the 12th century by King Afonso Henriques, surrounded by old fortress gates, Romanesque churches, and views toward the Galician hills.",
+            tip: "Just 8 minutes from Casa das Pesqueiras — convenient hub for local restaurants, bakeries, and supermarkets (open 26–27 Dec).",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Castelo_de_Melga%C3%A7o.jpg/960px-Castelo_de_Melga%C3%A7o.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Castelo_de_Melga%C3%A7o_-_01.jpg/960px-Castelo_de_Melga%C3%A7o_-_01.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Igreja_Matriz_de_Melga%C3%A7o_-_08.jpg/960px-Igreja_Matriz_de_Melga%C3%A7o_-_08.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Convento_das_Carvalhi%C3%A7as_-_Melga%C3%A7o_-_Portugal_%2810915136316%29.jpg/960px-Convento_das_Carvalhi%C3%A7as_-_Melga%C3%A7o_-_Portugal_%2810915136316%29.jpg"
+            ]
+          },
+          {
+            id: "h4",
+            num: 10,
+            cat: "heritage",
+            country: "PT",
+            name: "Monção Historic Centre & Torre de Lapela",
+            drive: "~20 min from house",
+            alt: "40 m",
+            bestFor: "River Watchtower · Walled Square",
+            lat: 42.07890,
+            lng: -8.48060,
+            mapsQuery: "Praça Deu-la-Deu, Monção, Portugal",
+            desc: "Graceful Minho border town known for its fortress ramparts, Praça Deu-la-Deu, river promenades, and the lonely 14th-century granite Torre de Lapela rising directly on the riverbank.",
+            tip: "Stop 5 minutes west at Torre de Lapela (42.05645, -8.53815) for dramatic riverside photos looking across to Galicia.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Torre_de_Lapela_8.jpg/960px-Torre_de_Lapela_8.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Torre_de_Lapela_2.jpg/960px-Torre_de_Lapela_2.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Mon%C3%A7ao.jpg/960px-Mon%C3%A7ao.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Mon%C3%A7%C3%A3o_praza.jpg/960px-Mon%C3%A7%C3%A3o_praza.jpg"
+            ]
+          },
+          {
+            id: "h5",
+            num: 11,
+            cat: "heritage",
+            country: "PT",
+            name: "Palácio da Brejoeira",
+            drive: "~25 min from house",
+            alt: "80 m",
+            bestFor: "Neoclassical Palace · Lush Gardens",
+            lat: 42.04164,
+            lng: -8.49469,
+            mapsQuery: "Palácio da Brejoeira, Monção, Portugal",
+            desc: "Grand early-19th-century neoclassical palace outside Monção featuring a private royal-style theatre, painted salons, sweeping stone staircase, woodland chapel, and manicured formal gardens.",
+            tip: "Open Tue–Sun for guided palace & garden visits (confirm 26 Dec hours in advance; gardens & exterior architecture shine even for a short stop).",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Mon%C3%A7%C3%A3o-Pal%C3%A1cio_da_Brejoeira-20140911.jpg/1280px-Mon%C3%A7%C3%A3o-Pal%C3%A1cio_da_Brejoeira-20140911.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Escadas_Brejoeira.JPG/960px-Escadas_Brejoeira.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Breijoeira_Mar%C3%A7o_2017-1.jpg/960px-Breijoeira_Mar%C3%A7o_2017-1.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Breijoeira_Mar%C3%A7o_2017-2.jpg/960px-Breijoeira_Mar%C3%A7o_2017-2.jpg"
+            ]
+          },
+          {
+            id: "h6",
+            num: 12,
+            cat: "heritage",
+            country: "PT",
+            name: "Vila Nova de Cerveira & Aquamuseu do Rio Minho",
+            drive: "~40 min from house",
+            alt: "25 m",
+            bestFor: "Arts Village · River Aquarium",
+            lat: 41.93800,
+            lng: -8.74780,
+            mapsQuery: "Aquamuseu do Rio Minho, Vila Nova de Cerveira, Portugal",
+            desc: "Creative riverside town ('Vila das Artes') blending a medieval castle keep, open-air sculptures, a wide riverside walking promenade, and the kid-friendly Aquamuseu showcasing Minho fish and otters.",
+            tip: "Pair with Miradouro do Cervo just above town; Parque de Lazer do Castelinho offers wide riverside play areas for kids 6 & 9.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Aerial_photograph_of_Vila_Nova_de_Cerveira_%282%29.jpg/960px-Aerial_photograph_of_Vila_Nova_de_Cerveira_%282%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Aerial_photograph_of_Vila_Nova_de_Cerveira_%284%29.jpg/960px-Aerial_photograph_of_Vila_Nova_de_Cerveira_%284%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Aerial_photograph_of_Vila_Nova_de_Cerveira_%287%29.jpg/960px-Aerial_photograph_of_Vila_Nova_de_Cerveira_%287%29.jpg"
+            ]
+          },
+          {
+            id: "h7",
+            num: 13,
+            cat: "heritage",
+            country: "PT",
+            name: "Caminha & Foz do Rio Minho (River Meets Ocean)",
+            drive: "~50 min from house",
+            alt: "15 m",
+            bestFor: "Fishing Harbour · Clock Tower",
+            lat: 41.87607,
+            lng: -8.83885,
+            mapsQuery: "Torre do Relógio, Caminha, Portugal",
+            desc: "Historic granite town right where the Minho River meets the Atlantic Ocean — stroll the medieval Torre do Relógio square, lively café arcades, and waterfront views of Monte de Santa Tecla in Spain.",
+            tip: "Just 20 min north of Viana do Castelo via A28 or N13 — easy add-on to any coastal afternoon.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2026-09-19_Caminha_2.jpg/960px-2026-09-19_Caminha_2.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Caminha_-_Portugal_%2853358566072%29.jpg/960px-Caminha_-_Portugal_%2853358566072%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Caminha_-_Portugal_%2853359447341%29.jpg/960px-Caminha_-_Portugal_%2853359447341%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/2026-09-19_Caminha_1.jpg/960px-2026-09-19_Caminha_1.jpg"
+            ]
+          }
+        ]
+      },
+      {
+        cat: "thermal",
+        catLabel: "Hot Springs & Activities",
+        title: "♨️ Hot Water Springs & Family Activities (Options 14–18)",
+        subtitle: "Four natural thermal bath destinations across Galicia & Minho plus mountain horse riding near Melgaço.",
+        noticeClass: "notice-thermal",
+        notice: "<strong>Important Family Note:</strong> Paid Galician pools (Prexigueiro &amp; Outariz) allow kids aged 5+ — <strong>carry ID/passport for your 6-year-old</strong> (mandatory check for ages 5–8). Termas de Monção welcomes all ages indoors.",
+        stops: [
+          {
+            id: "t1",
+            num: 14,
+            cat: "thermal",
+            country: "ES",
+            name: "Termas de Prexigueiro (Forest Outdoor Hot Springs)",
+            drive: "~35 min from house",
+            alt: "120 m",
+            bestFor: "36–41 °C Pools · Ages 5+ With ID",
+            lat: 42.25334,
+            lng: -8.16736,
+            mapsQuery: "Termas de Prexigueiro, Ribadavia, Ourense, Spain",
+            desc: "Japanese Kumano Kodo-inspired outdoor thermal station tucked in quiet Galician woods beside the Cerves river — 5 steaming stone pools at 36–41 °C plus cold-plunge contrast.",
+            tip: "Closed 25 Dec; open Tue–Sun into the evening. Bring swimsuits, flip-flops, towels & ID for kids aged 5–8. Phone: +34 988 47 09 50.",
+            photos: [
+              "https://www.turismo.gal/osdam/filestore/9/3/7/0/9_df07e3d59eb03a5/93709scr_c584fef224a5ec7.jpg",
+              "https://casadoaloumino.com/wp-content/uploads/2015/11/termas-prexigueiro.jpg"
+            ]
+          },
+          {
+            id: "t2",
+            num: 15,
+            cat: "thermal",
+            country: "ES",
+            name: "Termas de Outariz & A Chavasqueira (Ourense Hot Springs)",
+            drive: "~50 min from house",
+            alt: "115 m",
+            bestFor: "Japanese Thermal Circuits · Riverfront",
+            lat: 42.34874,
+            lng: -7.91631,
+            mapsQuery: "Termas de Outariz, Ourense, Spain",
+            desc: "Ourense's signature Japanese-style thermal stations set along the Miño riverbank: indoor &amp; outdoor zen hot-water rock pools open right through winter beside a riverside promenade.",
+            tip: "Paid Outariz (~€6.95, min age 5 with ID; closed Tue & 25 Dec) & Chavasqueira (~€5.40, Tue–Sun) stay open in winter; check turismodeourense.gal if heavy rain raises the Miño.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Pozas_de_Outariz._Ourense..JPG/960px-Pozas_de_Outariz._Ourense..JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Termas_de_Outariz%2C_Canedo%2C_Ourense.jpg/960px-Termas_de_Outariz%2C_Canedo%2C_Ourense.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Termas_de_Outariz.jpg/960px-Termas_de_Outariz.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Area_de_Servicios_y_Pozas_de_Outariz._Ourense.jpg/960px-Area_de_Servicios_y_Pozas_de_Outariz._Ourense.jpg"
+            ]
+          },
+          {
+            id: "t3",
+            num: 16,
+            cat: "thermal",
+            country: "PT",
+            name: "Termas de Monção (Indoor Thermal Spa & Riverside Park)",
+            drive: "~20 min from house",
+            alt: "35 m",
+            bestFor: "Rainy-Day Indoor Spa · All Ages",
+            lat: 42.07843,
+            lng: -8.47529,
+            mapsQuery: "Termas de Monção, Portugal",
+            desc: "Closest indoor heated mineral water complex, surrounded by the leafy Parque das Caldas with wooden Minho boardwalks and vine-covered walkways.",
+            tip: "Best option if weather turns rainy or windy — indoor heated pools allow all ages (call or book at termasdemoncao.com in advance).",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Termas_Moncao.jpg/960px-Termas_Moncao.jpg",
+              "https://termasdemoncao.com/wp-content/uploads/2021/07/PNM_0451-scaled.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Margens_do_Rio_Minho_-_Mon%C3%A7%C3%A3o_-_Portugal_%284904064093%29.jpg/960px-Margens_do_Rio_Minho_-_Mon%C3%A7%C3%A3o_-_Portugal_%284904064093%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/P%C3%A9rgula_em_Mon%C3%A7%C3%A3o.jpg/960px-P%C3%A9rgula_em_Mon%C3%A7%C3%A3o.jpg"
+            ]
+          },
+          {
+            id: "t4",
+            num: 17,
+            cat: "thermal",
+            country: "ES",
+            name: "Termas Naturais de Río Caldo & Lobios (Serra do Xurés)",
+            drive: "~55 min from house",
+            alt: "360 m",
+            bestFor: "Free Natural Hot Pools · Mountain Gorge",
+            lat: 41.86140,
+            lng: -8.10660,
+            mapsQuery: "Baños de Riocaldo, Lobios, Ourense, Spain",
+            desc: "Steaming mineral-rich outdoor pools right alongside the mountain Caldo river inside Serra do Xurés Natural Park, plus the Roman thermal camp of Aquis Querquennis nearby and the Caldaria spa hotel.",
+            tip: "Free outdoor pools flow hot year-round (~40 °C), and Balneario de Lobios offers an indoor spa fallback if you prefer heated changing rooms.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Termas_do_r%C3%ADo_Caldo_nos_Ba%C3%B1os._Santa_Mar%C3%ADa_de_R%C3%ADo_Caldo._Galiza.jpg/960px-Termas_do_r%C3%ADo_Caldo_nos_Ba%C3%B1os._Santa_Mar%C3%ADa_de_R%C3%ADo_Caldo._Galiza.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/A_Devesa%2C_R%C3%ADo_Caldo%2C_Lobios.jpg/960px-A_Devesa%2C_R%C3%ADo_Caldo%2C_Lobios.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Bubaces%2C_R%C3%ADo_Caldo%2C_Lobios.jpg/960px-Bubaces%2C_R%C3%ADo_Caldo%2C_Lobios.jpg"
+            ]
+          },
+          {
+            id: "t5",
+            num: 18,
+            cat: "thermal",
+            country: "PT",
+            name: "Horse Riding (Centro Hípico de Melgaço & Wild Garrano Ponies)",
+            drive: "~10 min from house",
+            alt: "160 m",
+            bestFor: "Kids Ages 6 & 9 · Mountain Horses",
+            lat: 42.11857,
+            lng: -8.27113,
+            mapsQuery: "Centro Hípico de Melgaço, Monte de Prado, Portugal",
+            desc: "Family riding sessions and beginner 'horse baptisms' at Centro Hípico de Melgaço inside the Monte de Prado complex — riding sturdy native northern Portuguese Garrano mountain ponies.",
+            tip: "Reserve directly by phone (+351 937 904 698) or via Melgaço Radical (+351 967 006 347); wild Garranos also roam near Peneda.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Garranos_Parque_Nacional_da_Peneda-Ger%C3%AAs_PTCON0001.jpg/960px-Garranos_Parque_Nacional_da_Peneda-Ger%C3%AAs_PTCON0001.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Garrano_na_Serra_Amarela.JPG/960px-Garrano_na_Serra_Amarela.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Foal_%285088997619%29.jpg/960px-Foal_%285088997619%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Garrano-02-2.jpg/960px-Garrano-02-2.jpg"
+            ]
+          }
+        ]
+      },
+      {
+        cat: "galicia",
+        catLabel: "Galicia & Christmas Lights",
+        title: "🎄 Galicia Highlights & Christmas Light Towns (Options 19–24)",
+        subtitle: "Cross-border cities, festive evening lights, Roman bridges, coastal fortresses, and Atlantic hilltop sanctuaries.",
+        noticeClass: "notice-galicia",
+        notice: "<strong>Evening Ideas:</strong> Pick <strong>Ourense</strong>, <strong>Allariz</strong>, or <strong>Viana do Castelo</strong> (or combine Prexigueiro + Ourense/Allariz) for unforgettable Christmas lights, carousels, and dinner.",
+        stops: [
+          {
+            id: "g1",
+            num: 19,
+            cat: "galicia",
+            country: "ES",
+            name: "Ourense City Centre (Ponte Vella, As Burgas & Christmas Lights)",
+            drive: "~50 min from house",
+            alt: "140 m",
+            bestFor: "Christmas Lights · Roman Bridge · Steaming Springs",
+            lat: 42.33556,
+            lng: -7.86389,
+            mapsQuery: "Praza Maior, Ourense, Spain",
+            desc: "Galicia's thermal capital sparkles at Christmas: walk the monumental illuminated Ponte Vella across the Miño, feel the 67 °C steaming As Burgas springs in the old quarter, and explore Praza Maior's Christmas carousel, illuminated cathedral, and lively tapas alleys.",
+            tip: "Only ~20 min from Termas de Prexigueiro and ~10 min from Outariz — effortless to pair hot springs with Ourense lights & dinner!",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Praza_Maior%2C_Ourense.jpg/960px-Praza_Maior%2C_Ourense.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/PonteVellaOurense1.jpg/960px-PonteVellaOurense1.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/As_Burgas._Ourense..JPG/960px-As_Burgas._Ourense..JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Catedral_Ourense.jpg/960px-Catedral_Ourense.jpg"
+            ]
+          },
+          {
+            id: "g2",
+            num: 20,
+            cat: "galicia",
+            country: "ES",
+            name: "Ribadavia (Medieval Castle & Historic Jewish Quarter)",
+            drive: "~30 min from house",
+            alt: "95 m",
+            bestFor: "Medieval Stone Town · Next to Prexigueiro",
+            lat: 42.28675,
+            lng: -8.14375,
+            mapsQuery: "Castelo de Ribadavia, Ourense, Spain",
+            desc: "Charming Ribeiro wine-capital town just 10 minutes from Prexigueiro, crowned by the ruined Sarmiento Castle, narrow cobblestone alleys of one of Spain's best-preserved Jewish quarters, and lively Praza Maior cafés.",
+            tip: "Try traditional almond sweets at Tafona da Herminia and stroll past the castle walls before heading to Prexigueiro or Ourense.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Castelo_de_Ribadavia%2C_Rivadavia.jpg/960px-Castelo_de_Ribadavia%2C_Rivadavia.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ribadavia_060115_55_copy.jpg/1280px-Ribadavia_060115_55_copy.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Iglesia_de_San_Juan%2C_en_Ribadavia_%284572547984%29.jpg/1280px-Iglesia_de_San_Juan%2C_en_Ribadavia_%284572547984%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Castelo_de_Ribadavia.JPG/960px-Castelo_de_Ribadavia.JPG"
+            ]
+          },
+          {
+            id: "g3",
+            num: 21,
+            cat: "galicia",
+            country: "ES",
+            name: "Allariz (Fairy-Tale Riverside Town & Christmas Village)",
+            drive: "~55 min from house · ~20 min from Ourense",
+            alt: "450 m",
+            bestFor: "12 Christmas Worlds · Kids Magic Forest",
+            lat: 42.19040,
+            lng: -7.80180,
+            mapsQuery: "Allariz, Ourense, Spain",
+            desc: "Award-winning medieval stone town straddling the Rio Arnoia across a Romanesque bridge — every December Allariz transforms into 12 handcrafted outdoor Christmas scenes including a glowing Magic Forest and illuminated riverside gardens.",
+            tip: "Allariz Nadal installations run daily through 6 Jan; wooden bridges and lit lanes look brightest right after dusk.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Ponte_rom%C3%A1nica-Allariz.jpg/960px-Ponte_rom%C3%A1nica-Allariz.jpg",
+              "https://www.allariz.gal/wp-content/uploads/galeria-rioarnoia-allariz-23.jpg",
+              "https://www.allariz.gal/wp-content/uploads/galeria-casco-allariz-08.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Puente_de_madera_sobre_el_rio_Arnoia_-_Allariz_-_01.JPG/960px-Puente_de_madera_sobre_el_rio_Arnoia_-_Allariz_-_01.JPG"
+            ]
+          },
+          {
+            id: "g4",
+            num: 22,
+            cat: "galicia",
+            country: "ES",
+            name: "Tui (Fortified Cathedral & Eiffel-Style River Bridge)",
+            drive: "~38 min from house",
+            alt: "75 m",
+            bestFor: "Cross-Border Gem · Opposite Valença",
+            lat: 42.04770,
+            lng: -8.64420,
+            mapsQuery: "Catedral de Santa María de Tui, Pontevedra, Spain",
+            desc: "Directly opposite Valença across the dramatic 1886 steel Ponte Internacional, Tui's hilltop old town rises cleanly to the battlemented 12th-century Catedral de Santa María and tranquil stone tunnels.",
+            tip: "Pairs effortlessly in a single 2–3 hour outing with Fortaleza de Valença just across the bridge.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Tui_%28Pontevedra%2C_Galicia%2C_Spain%29.jpg/960px-Tui_%28Pontevedra%2C_Galicia%2C_Spain%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Catedral_de_Santa_Mar%C3%ADa_de_Tui_%288561600567%29.jpg/960px-Catedral_de_Santa_Mar%C3%ADa_de_Tui_%288561600567%29.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Ponte_Internacional_Tui._Galicia_%28Spain%29_-_Valen%C3%A7a%2C_Portugal.jpg/960px-Ponte_Internacional_Tui._Galicia_%28Spain%29_-_Valen%C3%A7a%2C_Portugal.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/CP_na_Ponte_Internacional_de_Tui_-_Valen%C3%A7a_do_Minho_03-2016-b.jpg/960px-CP_na_Ponte_Internacional_de_Tui_-_Valen%C3%A7a_do_Minho_03-2016-b.jpg"
+            ]
+          },
+          {
+            id: "g5",
+            num: 23,
+            cat: "galicia",
+            country: "ES",
+            name: "Baiona (Monterreal Fortress, La Pinta Ship & Atlantic Bay)",
+            drive: "~60 min from house",
+            alt: "15 m",
+            bestFor: "Coastal Castle Walk · Kids Ship Replica",
+            lat: 42.12489,
+            lng: -8.84929,
+            mapsQuery: "Castillo de Monterreal, Baiona, Pontevedra, Spain",
+            desc: "Galician seafaring town where Columbus's caravel La Pinta landed in 1493 — walk the pine-lined ocean loop around the 16th-century Monterreal fortress walls and tour the full-size wooden replica of La Pinta docked in the harbour.",
+            tip: "Flat coastal Paseo Monte Boi path around the peninsula stays open all winter; check La Pinta museum deck opening hours for 26–27 Dec.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Bayona%2C_Monterreal_07.jpg/960px-Bayona%2C_Monterreal_07.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Baiona_-_Museo-R%C3%A9plica_de_la_Carabela_Pinta_1.JPG/960px-Baiona_-_Museo-R%C3%A9plica_de_la_Carabela_Pinta_1.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Pinta%3B_Baiona.JPG/960px-Pinta%3B_Baiona.JPG",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Baiona_-_Monumento_a_la_Arribada_a_Baiona_de_la_Carabela_Pinta_%281493%29_1.JPG/960px-Baiona_-_Monumento_a_la_Arribada_a_Baiona_de_la_Carabela_Pinta_%281493%29_1.JPG"
+            ]
+          },
+          {
+            id: "g6",
+            num: 24,
+            cat: "galicia",
+            country: "PT",
+            name: "Santuário de Santa Luzia & Viana do Castelo Christmas Lights",
+            drive: "~65 min from house · ~45 min to Braga",
+            alt: "228 m",
+            bestFor: "Ocean Panorama · Fast Braga Return",
+            lat: 41.70083,
+            lng: -8.83517,
+            mapsQuery: "Santuário de Santa Luzia, Viana do Castelo, Portugal",
+            desc: "National Geographic's top-ranked Atlantic panorama from the granite Santa Luzia Basilica, looking straight down onto Viana do Castelo's Lima estuary and glowing 'Coração de Natal' lights across Avenida dos Combatentes and Praça da República.",
+            tip: "Ideal final stop before heading home — A28/A11 takes just ~45 minutes straight back into Braga.",
+            photos: [
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Monte_de_Santa_Luzia_sanctuary_in_Viana_do_Castelo_05.jpg/960px-Monte_de_Santa_Luzia_sanctuary_in_Viana_do_Castelo_05.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Praca_da_Republica_in_Viana_do_Castelo.jpg/960px-Praca_da_Republica_in_Viana_do_Castelo.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Santa_Luzia_Church%2C_Viana_do_Castelo%2C_Portugal.jpg/500px-Santa_Luzia_Church%2C_Viana_do_Castelo%2C_Portugal.jpg",
+              "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Monte_de_Santa_Luzia_sanctuary_in_Viana_do_Castelo_10.jpg/960px-Monte_de_Santa_Luzia_sanctuary_in_Viana_do_Castelo_10.jpg"
+            ]
+          }
+        ]
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: "fc1", text: "Carry everyone's ID cards / passports — required across the Spanish border and for age proof (ages 5–8) at Prexigueiro & Outariz hot springs." },
+      { id: "fc2", text: "Keep swimsuits, towels & flip-flops in the car boot so you can drop into any hot spring whenever you feel like it." },
+      { id: "fc3", text: "Call Centro Hípico de Melgaço (+351 937 904 698) or Melgaço Radical (+351 967 006 347) ahead if you choose horse riding for the 6- & 9-year-old." },
+      { id: "fc4", text: "Grab snacks & Christmas dinner groceries in Braga before leaving (most shops close on 25 Dec)." },
+      { id: "fc5", text: "Pack warm jackets, beanies & comfy walking shoes for Sistelo, Peneda, Soajo & evening Christmas light walks." },
+      { id: "fc6", text: "Remember Galicia (Spain) is +1 hour ahead of Portugal when checking thermal pool or dinner closing hours." }
+    ];
+
+    const ALL_STOPS = CATEGORIES.flatMap((c) => c.stops);
+    let currentFilter = "all";
+    let picksSet = loadPicks();
+
+    function loadPicks() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("melgaco_flex_picks_2026") || "[]");
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function savePicks() {
+      try {
+        localStorage.setItem("melgaco_flex_picks_2026", JSON.stringify([...picksSet]));
+      } catch (e) {}
+    }
+
+    function mapsUrlFor(obj) {
+      const q = obj.mapsQuery ? obj.mapsQuery : `${obj.lat},${obj.lng}`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function catColor(cat) {
+      if (cat === "nature") return "#174534";
+      if (cat === "heritage") return "#1a5673";
+      if (cat === "thermal") return "#0e6f67";
+      return "#ad500a";
+    }
+
+    function updatePicksPill() {
+      const pill = document.getElementById("picks-pill");
+      if (pill) pill.textContent = `⭐ My Picks (${picksSet.size})`;
+      const navBtn = document.getElementById("nav-picks-btn");
+      if (navBtn) navBtn.textContent = `⭐ Picks (${picksSet.size})`;
+    }
+
+    function renderHighlights() {
+      const highlightIds = ["n1", "n2", "n3", "n4", "t1", "t2", "g1", "g3", "g5", "h5", "g6"];
+      const strip = document.getElementById("highlights-strip");
+      strip.innerHTML = highlightIds
+        .map((id, idx) => {
+          const s = ALL_STOPS.find((x) => x.id === id);
+          if (!s) return "";
+          const catObj = CATEGORIES.find((c) => c.cat === s.cat);
+          const delay = Math.min(idx * 45, 360);
+          return `
+            <div class="hl-card reveal-card" style="--stagger:${delay}ms" data-jump-stop="${s.id}" title="Jump to ${escapeHtml(s.name)}">
+              <img class="hl-thumb" src="${escapeHtml(s.photos[0])}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer" />
+              <div class="hl-meta">
+                <div class="hl-cat">#${s.num} · ${escapeHtml(catObj ? catObj.catLabel : "")} ${s.country === "ES" ? "· 🇪🇸 ES" : "· 🇵🇹 PT"}</div>
+                <div class="hl-name">${escapeHtml(s.name)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      strip.addEventListener("click", (e) => {
+        const card = e.target.closest("[data-jump-stop]");
+        if (!card) return;
+        const id = card.getAttribute("data-jump-stop");
+        applyFilter("all");
+        const el = document.getElementById(`card-${id}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    function renderBasePhotos() {
+      const wrap = document.getElementById("base-photos");
+      wrap.innerHTML = BASE.photos
+        .slice(0, 4)
+        .map(
+          (url, idx) =>
+            `<img src="${escapeHtml(url)}" alt="Casa das Pesqueiras, Melgaço (${idx + 1})" referrerpolicy="no-referrer" data-base-idx="${idx}" />`
+        )
+        .join("");
+
+      wrap.addEventListener("click", (e) => {
+        const img = e.target.closest("img[data-base-idx]");
+        if (!img) return;
+        openLightboxWith(BASE.name, BASE.photos, Number(img.getAttribute("data-base-idx")));
+      });
+    }
+
+    function renderOptions() {
+      const container = document.getElementById("itinerary-container");
+      container.innerHTML = CATEGORIES.map((catObj) => {
+        const color = catColor(catObj.cat);
+        const cards = catObj.stops
+          .map((s, idx) => {
+            const picked = picksSet.has(s.id);
+            const delay = (idx % 3) * 65;
+            const thumbsHtml = s.photos
+              .map(
+                (url, i) =>
+                  `<img src="${escapeHtml(url)}" alt="${escapeHtml(s.name)} photo ${i + 1}" referrerpolicy="no-referrer" class="${i === 0 ? "active" : ""}" data-thumb-stop="${s.id}" data-thumb-idx="${i}" />`
+              )
+              .join("");
+
+            const spainPill = s.country === "ES"
+              ? `<span class="country-pill">🇪🇸 Spain (+1h CET)</span>`
+              : "";
+
+            return `
+              <article class="stop-card reveal-card ${picked ? "is-picked" : ""}" style="--stagger:${delay}ms" id="card-${s.id}" data-stop-id="${s.id}" data-cat="${s.cat}">
+                <div class="stop-media" data-gallery-id="${s.id}" title="Click to open full-screen photo gallery">
+                  <img class="hero-img" id="img-${s.id}" src="${escapeHtml(s.photos[0])}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer" onerror="this.style.display='none';document.getElementById('fb-${s.id}').style.display='flex';" />
+                  <div class="stop-fallback" id="fb-${s.id}" style="background:${color}">
+                    <span style="font-size:26px">🏔️</span>
+                    <span>${escapeHtml(s.name)}</span>
+                  </div>
+                  <div class="stop-badges-top">
+                    <span class="stop-num-tag" style="background:${color}">Option #${s.num}</span>
+                    <span class="drive-pill">🚗 ${escapeHtml(s.drive)}</span>
+                  </div>
+                  ${spainPill}
+                  <span class="expand-pill">📷 ${s.photos.length} photos · Expand</span>
+                </div>
+                <div class="card-thumbs">${thumbsHtml}</div>
+                <div class="stop-body">
+                  <div class="stop-meta-row">
+                    <span class="meta-chip">⛰️ ${escapeHtml(s.alt)}</span>
+                    <span class="meta-chip">✨ ${escapeHtml(s.bestFor)}</span>
+                  </div>
+                  <h3 class="stop-title">${escapeHtml(s.name)}</h3>
+                  <p class="stop-desc">${escapeHtml(s.desc)}</p>
+                  <div class="stop-tip">💡 ${escapeHtml(s.tip)}</div>
+                  <div class="stop-actions">
+                    <a class="btn btn-primary" href="${mapsUrlFor(s)}" target="_blank" rel="noopener">
+                      📍 Maps
+                    </a>
+                    <button class="btn btn-secondary" type="button" data-focus-stop="${s.id}">🗺️ Map Pin</button>
+                    <button class="btn btn-pick ${picked ? "picked" : ""}" type="button" data-toggle-pick="${s.id}">
+                      ${picked ? "⭐ Saved" : "☆ Save Pick"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        return `
+          <section class="cat-block reveal" id="cat-sec-${catObj.cat}" data-cat-block="${catObj.cat}">
+            <div class="cat-header cat-${catObj.cat}">
+              <div>
+                <h2>${escapeHtml(catObj.title)}</h2>
+                <p>${escapeHtml(catObj.subtitle)}</p>
+              </div>
+              <span class="badge">${catObj.stops.length} Flexible Options</span>
+            </div>
+            <div class="cat-notice ${catObj.noticeClass}">${catObj.notice}</div>
+            <div class="stops-grid">${cards}</div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function renderChecklist() {
+      const ul = document.getElementById("checklist");
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("melgaco_flex_checklist_2026") || "{}");
+      } catch (e) {
+        saved = {};
+      }
+      ul.innerHTML = CHECKLIST_ITEMS.map((item) => {
+        const isChecked = Boolean(saved[item.id]);
+        return `
+          <li class="${isChecked ? "checked" : ""}">
+            <label>
+              <input type="checkbox" data-check-id="${item.id}" ${isChecked ? "checked" : ""} />
+              <span>${escapeHtml(item.text)}</span>
+            </label>
+          </li>
+        `;
+      }).join("");
+
+      ul.addEventListener("change", (e) => {
+        const cb = e.target;
+        if (!cb.matches("input[type='checkbox']")) return;
+        const id = cb.getAttribute("data-check-id");
+        saved[id] = cb.checked;
+        cb.closest("li").classList.toggle("checked", cb.checked);
+        try {
+          localStorage.setItem("melgaco_flex_checklist_2026", JSON.stringify(saved));
+        } catch (err) {}
+      });
+    }
+
+    let lbPhotos = [];
+    let lbIndex = 0;
+
+    function updateLightboxImage() {
+      const mainImg = document.getElementById("lightbox-img");
+      const thumbs = document.getElementById("lightbox-thumbs");
+      mainImg.src = lbPhotos[lbIndex];
+      thumbs.querySelectorAll("img").forEach((im, i) => im.classList.toggle("active", i === lbIndex));
+    }
+
+    function openLightboxWith(titleText, photos, startIdx = 0) {
+      if (!photos || photos.length === 0) return;
+      lbPhotos = photos;
+      lbIndex = startIdx;
+      document.getElementById("lightbox-title").textContent = titleText;
+      const thumbs = document.getElementById("lightbox-thumbs");
+      thumbs.innerHTML = photos
+        .map(
+          (url, i) =>
+            `<img src="${escapeHtml(url)}" alt="Photo ${i + 1}" referrerpolicy="no-referrer" class="${i === startIdx ? "active" : ""}" data-idx="${i}" />`
+        )
+        .join("");
+      updateLightboxImage();
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function initInteractions() {
+      const lb = document.getElementById("lightbox");
+      document.getElementById("lightbox-close").addEventListener("click", () => lb.classList.remove("open"));
+      lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("open"); });
+
+      document.getElementById("lb-prev").addEventListener("click", () => {
+        lbIndex = (lbIndex - 1 + lbPhotos.length) % lbPhotos.length;
+        updateLightboxImage();
+      });
+      document.getElementById("lb-next").addEventListener("click", () => {
+        lbIndex = (lbIndex + 1) % lbPhotos.length;
+        updateLightboxImage();
+      });
+
+      document.getElementById("lightbox-thumbs").addEventListener("click", (e) => {
+        const t = e.target.closest("img[data-idx]");
+        if (!t) return;
+        lbIndex = Number(t.getAttribute("data-idx"));
+        updateLightboxImage();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!lb.classList.contains("open")) return;
+        if (e.key === "Escape") lb.classList.remove("open");
+        if (e.key === "ArrowLeft") { lbIndex = (lbIndex - 1 + lbPhotos.length) % lbPhotos.length; updateLightboxImage(); }
+        if (e.key === "ArrowRight") { lbIndex = (lbIndex + 1) % lbPhotos.length; updateLightboxImage(); }
+      });
+
+      const container = document.getElementById("itinerary-container");
+      container.addEventListener("click", (e) => {
+        const thumb = e.target.closest("img[data-thumb-stop]");
+        if (thumb) {
+          const stopId = thumb.getAttribute("data-thumb-stop");
+          const idx = Number(thumb.getAttribute("data-thumb-idx"));
+          const stop = ALL_STOPS.find((s) => s.id === stopId);
+          if (!stop) return;
+          const heroImg = document.getElementById(`img-${stopId}`);
+          const fb = document.getElementById(`fb-${stopId}`);
+          if (heroImg && fb) {
+            heroImg.src = stop.photos[idx];
+            heroImg.style.display = "block";
+            fb.style.display = "none";
+          }
+          thumb.parentElement.querySelectorAll("img").forEach((im) => im.classList.remove("active"));
+          thumb.classList.add("active");
+          return;
+        }
+
+        const media = e.target.closest(".stop-media[data-gallery-id]");
+        if (media) {
+          const stop = ALL_STOPS.find((s) => s.id === media.getAttribute("data-gallery-id"));
+          if (stop) openLightboxWith(stop.name, stop.photos, 0);
+          return;
+        }
+
+        const pickBtn = e.target.closest("[data-toggle-pick]");
+        if (pickBtn) {
+          const stopId = pickBtn.getAttribute("data-toggle-pick");
+          const card = document.getElementById(`card-${stopId}`);
+          if (picksSet.has(stopId)) {
+            picksSet.delete(stopId);
+            pickBtn.classList.remove("picked");
+            pickBtn.textContent = "☆ Save Pick";
+            if (card) card.classList.remove("is-picked");
+          } else {
+            picksSet.add(stopId);
+            pickBtn.classList.add("picked");
+            pickBtn.textContent = "⭐ Saved";
+            if (card) card.classList.add("is-picked");
+          }
+          savePicks();
+          updatePicksPill();
+          if (currentFilter === "picks") applyFilter("picks");
+          return;
+        }
+
+        const focusBtn = e.target.closest("[data-focus-stop]");
+        if (focusBtn) {
+          const stopId = focusBtn.getAttribute("data-focus-stop");
+          const stop = ALL_STOPS.find((s) => s.id === stopId);
+          if (!stop) return;
+          document.getElementById("map-section").scrollIntoView({ behavior: "smooth", block: "start" });
+          if (mapInstance && MARKERS[stopId]) {
+            if (!mapInstance.hasLayer(MARKERS[stopId])) MARKERS[stopId].addTo(mapInstance);
+            mapInstance.flyTo([stop.lat, stop.lng], 13, { duration: 0.7 });
+            setTimeout(() => MARKERS[stopId].openPopup(), 720);
+          }
+        }
+      });
+    }
+
+    let mapInstance = null;
+    const MARKERS = {};
+
+    function initMap() {
+      if (typeof L === "undefined") {
+        document.getElementById("map").style.display = "none";
+        document.getElementById("map-offline").style.display = "block";
+        return;
+      }
+
+      mapInstance = L.map("map", { scrollWheelZoom: false }).setView([42.02, -8.35], 9);
+
+      L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        maxZoom: 17,
+        attribution: "&copy; OpenTopoMap (CC-BY-SA)"
+      }).addTo(mapInstance);
+
+      const bragaIcon = L.divIcon({
+        className: "",
+        html: `<div class="custom-pin pin-braga">B</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+      L.marker([BRAGA.lat, BRAGA.lng], { icon: bragaIcon, zIndexOffset: 400 })
+        .addTo(mapInstance)
+        .bindPopup(`
+          <p class="popup-title">🚗 ${escapeHtml(BRAGA.name)}</p>
+          <p class="popup-meta">${BRAGA.alt}</p>
+          <p class="popup-desc">${escapeHtml(BRAGA.desc)}</p>
+          <a href="${mapsUrlFor(BRAGA)}" target="_blank" rel="noopener">Open in Google Maps →</a>
+        `);
+
+      const baseIcon = L.divIcon({
+        className: "",
+        html: `<div class="custom-pin pin-base base-pulse-pin">★</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      L.marker([BASE.lat, BASE.lng], { icon: baseIcon, zIndexOffset: 500 })
+        .addTo(mapInstance)
+        .bindPopup(`
+          <img class="popup-img" src="${escapeHtml(BASE.photos[0])}" alt="${escapeHtml(BASE.name)}" referrerpolicy="no-referrer" />
+          <p class="popup-title">🏡 ${escapeHtml(BASE.name)}</p>
+          <p class="popup-meta">42.13153, -8.22221 · ${BASE.alt}</p>
+          <p class="popup-desc">${escapeHtml(BASE.desc)}</p>
+          <a href="${mapsUrlFor(BASE)}" target="_blank" rel="noopener">Open House in Google Maps →</a>
+        `);
+
+      ALL_STOPS.forEach((s) => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-pin pin-${s.cat}">${s.num}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const marker = L.marker([s.lat, s.lng], { icon }).addTo(mapInstance);
+        marker.bindPopup(`
+          <img class="popup-img" src="${escapeHtml(s.photos[0])}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer" />
+          <p class="popup-title">#${s.num}: ${escapeHtml(s.name)}</p>
+          <p class="popup-meta">🚗 ${escapeHtml(s.drive)} · ${escapeHtml(s.alt)} · ${s.country === "ES" ? "🇪🇸 Spain" : "🇵🇹 PT"}</p>
+          <p class="popup-desc">${escapeHtml(s.desc)}</p>
+          <a href="${mapsUrlFor(s)}" target="_blank" rel="noopener">Open in Google Maps →</a>
+        `);
+        MARKERS[s.id] = marker;
+      });
+
+      fitBoundsForFilter("all");
+    }
+
+    function matchesFilter(stop, filter) {
+      if (filter === "all") return true;
+      if (filter === "picks") return picksSet.has(stop.id);
+      return stop.cat === filter;
+    }
+
+    function fitBoundsForFilter(filter) {
+      if (!mapInstance || typeof L === "undefined") return;
+      const coords = [[BASE.lat, BASE.lng]];
+      if (filter === "all") coords.push([BRAGA.lat, BRAGA.lng]);
+      ALL_STOPS.forEach((s) => {
+        if (matchesFilter(s, filter)) coords.push([s.lat, s.lng]);
+      });
+      if (coords.length > 1) {
+        mapInstance.fitBounds(L.latLngBounds(coords), { padding: [36, 36] });
+      }
+    }
+
+    function revealVisibleNow() {
+      document.querySelectorAll(".reveal:not(.hidden-item), .reveal-card:not(.hidden-item)").forEach((el) => {
+        el.classList.add("is-visible");
+      });
+    }
+
+    function applyFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".pill-btn[data-cat]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-cat") === filter);
+      });
+
+      let visibleCount = 0;
+      document.querySelectorAll(".cat-block[data-cat-block]").forEach((sec) => {
+        const cards = sec.querySelectorAll(".stop-card[data-stop-id]");
+        let secVisible = 0;
+        cards.forEach((card) => {
+          const stop = ALL_STOPS.find((x) => x.id === card.getAttribute("data-stop-id"));
+          const show = stop && matchesFilter(stop, filter);
+          card.classList.toggle("hidden-item", !show);
+          if (show) secVisible += 1;
+        });
+        sec.classList.toggle("hidden-item", secVisible === 0);
+        visibleCount += secVisible;
+      });
+
+      const emptyMsg = document.getElementById("empty-picks-msg");
+      if (emptyMsg) {
+        emptyMsg.classList.toggle("hidden-item", !(filter === "picks" && visibleCount === 0));
+      }
+
+      if (mapInstance) {
+        ALL_STOPS.forEach((s) => {
+          const marker = MARKERS[s.id];
+          if (!marker) return;
+          if (matchesFilter(s, filter)) {
+            if (!mapInstance.hasLayer(marker)) marker.addTo(mapInstance);
+          } else if (mapInstance.hasLayer(marker)) {
+            mapInstance.removeLayer(marker);
+          }
+        });
+        fitBoundsForFilter(filter);
+      }
+
+      revealVisibleNow();
+    }
+
+    function initCategoryFilters() {
+      document.querySelectorAll(".pill-btn[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => applyFilter(btn.getAttribute("data-cat")));
+      });
+
+      document.querySelectorAll("[data-quick-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-quick-cat");
+          applyFilter(cat);
+          const target = cat === "picks"
+            ? document.getElementById("itinerary-container")
+            : document.getElementById(`cat-sec-${cat}`);
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function initScrollMotion() {
+      const bar = document.getElementById("scroll-progress");
+      const updateBar = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0;
+        if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+      };
+      window.addEventListener("scroll", updateBar, { passive: true });
+      updateBar();
+
+      const targets = document.querySelectorAll(".reveal, .reveal-card");
+      if (!("IntersectionObserver" in window)) {
+        targets.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -36px 0px" }
+      );
+      targets.forEach((el) => io.observe(el));
+    }
+
+    function initCopyWhatsapp() {
+      document.getElementById("copy-whatsapp-btn").addEventListener("click", async () => {
+        const usePicks = picksSet.size > 0;
+        const lines = [
+          usePicks
+            ? `⭐ *Melgaço & Galicia Explorer — Our Selected Picks (${picksSet.size})*`
+            : "🗺️ *Melgaço & Galicia Explorer — 24 Flexible Options*",
+          "👨‍👩‍👧‍👦 4 Adults + 2 Kids (6 & 9) · No fixed timings",
+          `📍 Base (${BASE.name}): ${mapsUrlFor(BASE)}`,
+          ""
+        ];
+        CATEGORIES.forEach((c) => {
+          const subset = usePicks ? c.stops.filter((s) => picksSet.has(s.id)) : c.stops;
+          if (subset.length === 0) return;
+          lines.push(`*${c.title}*`);
+          subset.forEach((s) => {
+            lines.push(`  #${s.num} ${s.name} (${s.drive}) — ${mapsUrlFor(s)}`);
+          });
+          lines.push("");
+        });
+        lines.push("⚠️ Carry passports/IDs for Spain & kids' thermal baths, plus swimsuits & warm coats.");
+        const text = lines.join("\n");
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(usePicks ? `Copied ${picksSet.size} starred picks!` : "24-option summary copied!");
+        } catch (err) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast("Summary copied!");
+        }
+      });
+    }
+
+    // Boot
+    updatePicksPill();
+    renderHighlights();
+    renderBasePhotos();
+    renderOptions();
+    renderChecklist();
+    initInteractions();
+    initMap();
+    initCategoryFilters();
+    initScrollMotion();
+    initCopyWhatsapp();
+  </script>
+</body>
+</html>
